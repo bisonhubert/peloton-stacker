@@ -197,6 +197,15 @@ class TestOff(unittest.TestCase):
         block = active_block([fall, winter], off(), dt.date(2026, 12, 14))
         self.assertEqual(block.start, dt.date(2026, 12, 14))
 
+    def test_block_without_weeks_never_ends(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            path = Path(tmp) / "block.toml"
+            path.write_text('start = 2026-11-30\nprograms = []\n')
+            block = load_block(path, ROOT / "programs")
+        later = dt.date(2027, 11, 29)
+        self.assertEqual(active_block([load(), block], off(), later).name, "block")
+        self.assertEqual(block.heading(block.week_of(later)), "block, week 53")
+
     def test_core_runs_daily_and_rotates(self):
         block = active_block([load()], off(), dt.date(2026, 11, 9))
         weeks = {

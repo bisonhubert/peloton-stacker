@@ -60,6 +60,8 @@ class Block:
 
     @property
     def end(self):
+        if not self.weeks:
+            return dt.date.max
         return self.start + dt.timedelta(weeks=self.weeks + len(self.breaks))
 
     @property
@@ -111,10 +113,10 @@ def load_block(path, programs_dir):
     data = tomllib.loads(Path(path).read_text())
     if data["start"].weekday() != 0:
         raise ValueError(f"{path}: start {data['start']} is not a Monday")
-    if not 1 <= data["weeks"] <= 6:
+    if "weeks" in data and not 1 <= data["weeks"] <= 6:
         raise ValueError(f"{path}: weeks must be 1-6")
     programs = [load_program(Path(programs_dir) / f"{p}.toml") for p in data["programs"]]
-    block = Block(Path(path).stem, data["start"], data["weeks"], programs, data.get("breaks", []))
+    block = Block(Path(path).stem, data["start"], data.get("weeks"), programs, data.get("breaks", []))
     for b in block.breaks:
         if b.weekday() != 0:
             raise ValueError(f"{path}: break {b} is not a Monday")
