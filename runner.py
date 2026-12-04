@@ -27,7 +27,8 @@ def resolve_classes(client, slots):
 
 
 def print_class(label, title, instructor, class_id):
-    print(f"  {label:<10} {title} with {first_name(instructor)} ({class_id})")
+    host = f" with {first_name(instructor)}" if instructor else ""
+    print(f"  {label:<10} {title}{host} ({class_id})")
 
 
 def today():
@@ -49,7 +50,7 @@ def week(week_number):
     names = client.instructor_names()
     print(f"{block.heading(week_number)} (starting {monday}):")
     for slot, class_id, title, instructor_id in plan:
-        print_class(slot.day.title(), title, names[instructor_id], class_id)
+        print_class(slot.day.title(), title, names.get(instructor_id), class_id)
 
 
 def stack(dry_run, date):
@@ -63,7 +64,7 @@ def stack(dry_run, date):
         if heading != label:
             heading = label
             print(f"{label}:")
-        print_class(f"{date:%a %b} {date.day}", title, names[instructor_id], class_id)
+        print_class(f"{date:%a %b} {date.day}", title, names.get(instructor_id), class_id)
     if dry_run:
         return
     result = client.empty_stack()

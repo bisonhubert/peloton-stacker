@@ -35,6 +35,32 @@ def bootcamp_only():
     return Block("bootcamp", dt.date(2026, 10, 19), 1, [program])
 
 
+RIDES = "Search Rides"
+RIDES_SEARCH = (
+    "https://members.onepeloton.com/classes/cycling/?has_workout=%5B%22false%22%5D"
+    "&duration=%5B%221800%22%5D&has_cycling_arms=%5B%22{}%22%5D"
+)
+
+
+def search_rides():
+    with tempfile.TemporaryDirectory() as tmp:
+        path = Path(tmp) / "rides.toml"
+        path.write_text(
+            f'name = "{RIDES}"\n'
+            + "".join(
+                f'[[workouts]]\nday = "{day}"\n'
+                f'search = "{RIDES_SEARCH.format("false")}"\n'
+                f'arms_search = "{RIDES_SEARCH.format("true")}"\n'
+                for day in ("tuesday", "thursday")
+            )
+        )
+        return load_program(path)
+
+
+def strength_rides():
+    return Block("rides", dt.date(2026, 10, 19), 1, [replace(search_rides(), strength=True)])
+
+
 CORE = "Emma Lovewell Crush Your Core"
 
 
@@ -78,6 +104,7 @@ class TestPlan(unittest.TestCase):
                 ("friday", "Core + Conditioning Ride"),
                 ("friday", "5 min cool down"),
                 ("saturday", 3),
+                ("saturday", "Weekday Rides"),
                 ("saturday", "Weekend"),
                 ("sunday", 4),
                 ("sunday", "Weekend"),
@@ -123,7 +150,7 @@ class TestPlan(unittest.TestCase):
 class TestRestOfWeek(unittest.TestCase):
     def test_stacks_the_whole_week_from_monday(self):
         classes = rest_of_week([load()], off(), dt.date(2026, 10, 19))
-        self.assertEqual(len(classes), 14)
+        self.assertEqual(len(classes), 15)
         self.assertEqual(classes[0][0], dt.date(2026, 10, 19))
         self.assertEqual(classes[-1][0], dt.date(2026, 10, 25))
         self.assertEqual([date for date, _, _ in classes], sorted(date for date, _, _ in classes))
@@ -139,7 +166,7 @@ class TestRestOfWeek(unittest.TestCase):
 
     def test_off_week(self):
         classes = rest_of_week([load()], off(), dt.date(2026, 11, 9))
-        self.assertEqual(len(classes), 11)
+        self.assertEqual(len(classes), 12)
         self.assertEqual({block.name for _, block, _ in classes}, {"off"})
 
     def test_before_first_block(self):
@@ -227,6 +254,7 @@ class TestOff(unittest.TestCase):
             [
                 ("tuesday", "Weekday Rides"),
                 ("thursday", "Weekday Rides"),
+                ("saturday", "Weekday Rides"),
                 ("saturday", "Weekend"),
                 ("sunday", "Weekend"),
             ],
@@ -235,10 +263,10 @@ class TestOff(unittest.TestCase):
 
 class TestArmsRides(unittest.TestCase):
     def rides_slots(self, block):
-        return [s for s in week_slots(block, 1) if s.program == "Weekday Rides"]
+        return [s for s in week_slots(block, 1) if s.program == RIDES]
 
     def off_block(self):
-        return active_block([load()], off(), dt.date(2026, 11, 9))
+        return replace(active_block([load()], off(), dt.date(2026, 11, 9)), programs=[search_rides()])
 
     def test_strength_block_never_searches_arms_rides(self):
         searches = []
@@ -247,7 +275,7 @@ class TestArmsRides(unittest.TestCase):
             searches.append(params)
             return [{"id": f"r{len(searches)}", "title": "Ride", "instructor_id": "i"}]
 
-        resolve(self.rides_slots(load()), search, ride)
+        resolve(self.rides_slots(strength_rides()), search, ride)
         self.assertEqual([s["has_cycling_arms"] for s in searches], ["false", "false"])
 
     def test_off_prioritizes_arms_rides(self):
@@ -259,8 +287,7 @@ class TestArmsRides(unittest.TestCase):
         self.assertEqual(ids, ["True1800a", "True1800b"])
 
     def test_block_without_strength_prioritizes_arms_rides(self):
-        program = load_program(ROOT / "programs" / "weekday_rides.toml")
-        block = Block("rides", dt.date(2026, 10, 19), 1, [program])
+        block = Block("rides", dt.date(2026, 10, 19), 1, [search_rides()])
         self.assertTrue(all(s.arms_search_url for s in self.rides_slots(block)))
 
     def test_off_falls_back_when_no_arms_rides(self):
@@ -297,6 +324,16 @@ class TestShuffle(unittest.TestCase):
             if s.program == "Weekend" and s.day == "saturday"
         ]
         self.assertEqual(len(set(picks)), 4)
+
+    def test_weekday_rides_use_every_ride_in_weeks_1_to_3(self):
+        block = load()
+        picks = [
+            s.class_ref
+            for week in range(1, 4)
+            for s in week_slots(block, week)
+            if s.program == "Weekday Rides"
+        ]
+        self.assertEqual(len(set(picks)), 8)
 
     def test_sunday_does_not_repeat_in_weeks_1_to_6(self):
         block = load()
@@ -405,7 +442,7 @@ class TestResolve(unittest.TestCase):
                 return [{"id": "new", "title": "New", "instructor_id": "i"}]
             return [{"id": "taken", "title": "Taken", "instructor_id": "i"}]
 
-        slots = [s for s in week_slots(load(), 1) if s.program == "Weekday Rides"]
+        slots = week_slots(strength_rides(), 1)
         resolved = resolve(slots, search, ride)
         self.assertEqual(
             [(s.day, title) for s, _, title, _ in resolved],
@@ -421,7 +458,7 @@ class TestResolve(unittest.TestCase):
             titles = ["20 min Low Impact & Arms Ride", "20 min Arm Ride", "20 min Warm Up Ride"]
             return [{"id": t, "title": t, "instructor_id": "i"} for t in titles]
 
-        slots = [s for s in week_slots(load(), 1) if s.program == "Weekday Rides"]
+        slots = week_slots(strength_rides(), 1)
         with self.assertRaises(LookupError):
             resolve(slots, search, ride)
         self.assertEqual(resolve(slots[:1], search, ride)[0][2], "20 min Warm Up Ride")
