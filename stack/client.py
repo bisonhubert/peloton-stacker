@@ -92,5 +92,11 @@ class Client:
         data = self._get(Api.INSTRUCTORS_URL, {"limit": 500})["data"]
         return {i["id"]: i["name"] for i in data}
 
-    def search_classes(self, params, limit):
-        return self._get(Api.SEARCH_URL, {**params, "limit": limit, "page": 0})["data"]
+    def search_classes(self, params):
+        page = 0
+        while True:
+            body = self._get(Api.SEARCH_URL, {**params, "limit": 50, "page": page})
+            yield from body["data"]
+            page += 1
+            if page >= body["page_count"]:
+                return

@@ -23,7 +23,7 @@ def load_schedule():
 
 
 def resolve_classes(client, slots):
-    return resolve(slots, lambda params: client.search_classes(params, limit=50), client.ride)
+    return resolve(slots, client.search_classes, client.ride)
 
 
 def print_class(label, title, instructor, class_id):

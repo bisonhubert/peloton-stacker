@@ -62,6 +62,7 @@ def strength_rides():
 
 
 CORE = "Emma Lovewell Crush Your Core"
+YOGA = "Aditi Shah Classical Slow Flow"
 
 
 def core_index(slot):
@@ -96,7 +97,7 @@ class TestPlan(unittest.TestCase):
                 ("monday", "Lower Body + Climb Ride"),
                 ("monday", "5 min cool down"),
                 ("tuesday", 1),
-                ("tuesday", "Weekday Rides"),
+                ("tuesday", YOGA),
                 ("wednesday", "Upper Body + Progression Ride"),
                 ("wednesday", "5 min cool down"),
                 ("thursday", 2),
@@ -105,7 +106,7 @@ class TestPlan(unittest.TestCase):
                 ("friday", "5 min cool down"),
                 ("saturday", 3),
                 ("saturday", "Weekday Rides"),
-                ("saturday", "Weekend"),
+                ("saturday", YOGA),
                 ("sunday", 4),
                 ("sunday", "Weekend"),
             ],
@@ -252,10 +253,10 @@ class TestOff(unittest.TestCase):
         self.assertEqual(
             [(s.day, s.program) for s in week_slots(block, 1) if s.program != CORE],
             [
-                ("tuesday", "Weekday Rides"),
+                ("tuesday", YOGA),
                 ("thursday", "Weekday Rides"),
                 ("saturday", "Weekday Rides"),
-                ("saturday", "Weekend"),
+                ("saturday", YOGA),
                 ("sunday", "Weekend"),
             ],
         )
@@ -315,15 +316,43 @@ class TestShuffle(unittest.TestCase):
     def test_pick_is_stable(self):
         self.assertEqual(pick(list("abcdef"), "seed", 3), pick(list("fedcba"), "seed", 3))
 
-    def test_saturday_does_not_repeat_in_weeks_1_to_4(self):
-        block = load()
-        picks = [
-            s.class_ref
-            for week in range(1, 5)
-            for s in week_slots(block, week)
-            if s.program == "Weekend" and s.day == "saturday"
+    def yoga_picks(self, block, weeks, search):
+        return [
+            (s.day, class_id)
+            for week in weeks
+            for s, class_id, _, _ in resolve(
+                [s for s in week_slots(block, week) if s.program == YOGA], search, ride
+            )
         ]
-        self.assertEqual(len(set(picks)), 4)
+
+    def test_yoga_days_share_one_pool(self):
+        rides = [
+            {"id": f"csf{i}", "title": "30 min Classical Slow Flow", "instructor_id": "i", "original_air_time": 0}
+            for i in range(6)
+        ]
+        picks = self.yoga_picks(load(), range(1, 4), lambda params: rides)
+        self.assertEqual([day for day, _ in picks], ["tuesday", "saturday"] * 3)
+        self.assertEqual(len({class_id for _, class_id in picks}), 6)
+
+    def test_yoga_skips_other_titles(self):
+        rides = [
+            {"id": "classical", "title": "30 min Classical Slow Flow", "instructor_id": "i", "original_air_time": 0},
+            {"id": "slow", "title": "30 min Slow Flow", "instructor_id": "i", "original_air_time": 0},
+        ]
+        picks = self.yoga_picks(load(), [1], lambda params: rides)
+        self.assertEqual(picks, [("tuesday", "classical"), ("saturday", "classical")])
+
+    def test_yoga_pool_refills_with_new_classes_when_empty(self):
+        block = load()
+        new_air_time = dt.datetime(2026, 10, 1, tzinfo=dt.timezone.utc).timestamp()
+        rides = [
+            {"id": f"old{i}", "title": "Classical Slow Flow", "instructor_id": "i", "original_air_time": 0}
+            for i in range(3)
+        ] + [{"id": "new", "title": "Classical Slow Flow", "instructor_id": "i", "original_air_time": new_air_time}]
+        picks = [class_id for _, class_id in self.yoga_picks(block, range(1, 5), lambda params: rides)]
+        self.assertEqual(sorted(picks[:3]), ["old0", "old1", "old2"])
+        self.assertEqual(sorted(picks[3:7]), ["new", "old0", "old1", "old2"])
+        self.assertTrue(all(a != b for a, b in zip(picks, picks[1:])))
 
     def test_weekday_rides_use_every_ride_in_weeks_1_to_3(self):
         block = load()
@@ -333,7 +362,7 @@ class TestShuffle(unittest.TestCase):
             for s in week_slots(block, week)
             if s.program == "Weekday Rides"
         ]
-        self.assertEqual(len(set(picks)), 8)
+        self.assertEqual(len(set(picks)), 5)
 
     def test_sunday_does_not_repeat_in_weeks_1_to_6(self):
         block = load()

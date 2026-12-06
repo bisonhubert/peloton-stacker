@@ -2,7 +2,7 @@ import datetime as dt
 import re
 
 from stack.client import search_params_from
-from stack.plan import pick
+from stack.plan import shuffled
 
 ARMS = re.compile(r"\barms?\b", re.IGNORECASE)
 
@@ -14,7 +14,7 @@ def resolve(slots, search, ride):
         if slot.class_ref:
             found = ride(slot.class_ref)
         elif slot.shuffle:
-            found = _draw(search, search_params_from(slot.search_url), *slot.shuffle)
+            found = _draw(search, search_params_from(slot.search_url), slot.title_contains, *slot.shuffle)
         else:
             urls = filter(None, (slot.arms_search_url, slot.search_url))
             found = _pick(search, [search_params_from(url) for url in urls], used)
@@ -40,10 +40,20 @@ def _unwanted_arms(params, ride):
     return params.get("has_cycling_arms") == "false" and ARMS.search(ride["title"])
 
 
-def _draw(search, params, seed, week, aired_before):
-    cutoff = dt.datetime.combine(aired_before, dt.time(), dt.timezone.utc).timestamp()
+def _draw(search, params, title_contains, seed, draw, mondays):
     params = {**params, "sort_by": "original_air_time", "desc": "false"}
-    rides = {r["id"]: r for r in search(params) if r["original_air_time"] < cutoff}
-    if not rides:
-        raise LookupError(f"No class aired before {aired_before} for search {params}")
-    return rides[pick(list(rides), seed, week)]
+    rides = [r for r in search(params) if _title_matches(title_contains, r)]
+    start, turn, last = 0, 0, None
+    while True:
+        cutoff = dt.datetime.combine(mondays[start], dt.time(), dt.timezone.utc).timestamp()
+        pool = {r["id"]: r for r in rides if r["original_air_time"] < cutoff}
+        if not pool:
+            raise LookupError(f"No class aired before {mondays[start]} for search {params}")
+        order = shuffled(pool, seed, turn, last)
+        if draw < start + len(order):
+            return pool[order[draw - start]]
+        start, turn, last = start + len(order), turn + 1, order[-1]
+
+
+def _title_matches(title_contains, ride):
+    return not title_contains or title_contains.lower() in ride["title"].lower()

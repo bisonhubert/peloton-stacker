@@ -92,7 +92,7 @@ day = "tuesday"
 search = "https://members.onepeloton.com/classes/cycling/?..."
 ```
 
-Programs stack in the order the block lists them, so on Tuesday Weekday Rides comes after Crush Your Core.
+Programs stack in the order the block lists them, so on Tuesday Classical Slow Flow comes after Crush Your Core.
 
 A program with `strength = true` makes its block a strength block. Mark Bike Bootcamp, Upper Body Strength, Full Body Strength, and the like. A workout can also set `arms_search`. Outside a strength block it tries that search first and falls back to `search`. In a strength block it ignores `arms_search`.
 
@@ -119,10 +119,10 @@ rotation = [
 Shuffled classes, a random class each week from a pool. Each shuffle has its own pool and goes through every class in it before repeating, then reshuffles. The order is fixed per block, so a dry run and the real run pick the same class. A pool is either a list of classes or a search URL:
 
 ```toml
-name = "Weekend"
+name = "Weekday Rides"
 
 [[shuffles]]
-day = "saturday"
+day = "thursday"
 classes = [
   "https://members.onepeloton.com/classes/...?classId=...",
 ]
@@ -132,7 +132,18 @@ day = "sunday"
 search = "https://members.onepeloton.com/classes/yoga?..."
 ```
 
-A search pool only uses classes that aired before the block started, so new releases don't reshuffle the block halfway through.
+A shuffle with `days` instead of `day` shares one pool across those days, so they never repeat each other. `title_contains` keeps only search results with that text in the title, for classes a Peloton filter can't tell apart:
+
+```toml
+name = "Aditi Shah Classical Slow Flow"
+
+[[shuffles]]
+days = ["tuesday", "saturday"]
+search = "https://members.onepeloton.com/classes/yoga?..."
+title_contains = "Classical Slow Flow"
+```
+
+A search pool only uses classes that aired before the block started, so new releases don't reshuffle the pool halfway through. When the pool runs out, it searches again and adds classes that aired since.
 
 ## Start a block
 

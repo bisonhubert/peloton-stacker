@@ -16,6 +16,7 @@ class Slot:
     class_ref: str = None
     search_url: str = None
     arms_search_url: str = None
+    title_contains: str = None
     shuffle: tuple = None
 
 
@@ -30,23 +31,39 @@ class Program:
     off_days: list = field(default_factory=list)
     strength: bool = False
 
-    def workouts_for(self, week, block_start, done=None):
+    def workouts_for(self, week, block):
         if self.shuffles:
-            return [self._shuffle(shuffle, week, block_start) for shuffle in self.shuffles]
+            return [
+                workout for shuffle in self.shuffles for workout in self._shuffle(shuffle, week, block)
+            ]
         if not self.rotation:
             return self.workouts
-        offset = (week - 1) * len(self.days) if done is None else done.get(self.name, 0)
+        offset = (week - 1) * len(self.days) if block.done is None else block.done.get(self.name, 0)
         return [
             {"day": day, "class": self.rotation[(offset + i) % len(self.rotation)]}
             for i, day in enumerate(self.days)
         ]
 
-    def _shuffle(self, shuffle, week, block_start):
-        seed = f"{block_start}:{self.name}:{shuffle['day']}"
-        workout = {"day": shuffle["day"], "title": shuffle.get("title")}
-        if "classes" in shuffle:
-            return {**workout, "class": pick(shuffle["classes"], seed, week)}
-        return {**workout, "search": shuffle["search"], "shuffle": (seed, week, block_start)}
+    def _shuffle(self, shuffle, week, block):
+        days = shuffle_days(shuffle)
+        seed = f"{block.start}:{self.name}:{','.join(days)}"
+        workouts = []
+        for i, day in enumerate(days):
+            draw = (week - 1) * len(days) + i
+            workout = {"day": day, "title": shuffle.get("title")}
+            if "classes" in shuffle:
+                workouts.append({**workout, "class": pick(shuffle["classes"], seed, draw + 1)})
+                continue
+            mondays = tuple(block.monday_of(n // len(days) + 1) for n in range(draw + 1))
+            workouts.append(
+                {
+                    **workout,
+                    "search": shuffle["search"],
+                    "title_contains": shuffle.get("title_contains"),
+                    "shuffle": (seed, draw, mondays),
+                }
+            )
+        return workouts
 
 
 @dataclass
@@ -101,9 +118,14 @@ def load_program(path):
     if program.rotation and not program.days:
         raise ValueError(f"{path}: rotation needs days")
     for shuffle in program.shuffles:
+        if ("day" in shuffle) == ("days" in shuffle):
+            raise ValueError(f"{path}: shuffle needs either day or days")
         if ("classes" in shuffle) == ("search" in shuffle):
-            raise ValueError(f"{path}: shuffle on {shuffle['day']} needs either classes or search")
-    for day in program.days + program.off_days + [w["day"] for w in program.workouts + program.shuffles]:
+            raise ValueError(f"{path}: shuffle on {shuffle_days(shuffle)} needs either classes or search")
+        if "title_contains" in shuffle and "search" not in shuffle:
+            raise ValueError(f"{path}: shuffle on {shuffle_days(shuffle)} needs search for title_contains")
+    shuffle_day_list = [day for shuffle in program.shuffles for day in shuffle_days(shuffle)]
+    for day in program.days + program.off_days + [w["day"] for w in program.workouts] + shuffle_day_list:
         if day not in DAYS:
             raise ValueError(f"{path}: {day} is not a day of the week")
     return program
@@ -134,15 +156,23 @@ def load_off(path, programs_dir):
     return Block(Path(path).stem, None, None, programs)
 
 
+def shuffle_days(shuffle):
+    return shuffle.get("days") or [shuffle["day"]]
+
+
 def pick(items, seed, week):
     turn, index = divmod(week - 1, len(items))
     return _turn(items, seed, turn)[index]
 
 
 def _turn(items, seed, turn):
+    return shuffled(items, seed, turn, _turn(items, seed, turn - 1)[-1] if turn else None)
+
+
+def shuffled(items, seed, turn, last=None):
     order = sorted(items)
     random.Random(f"{seed}:{turn}").shuffle(order)
-    if turn and order[0] == _turn(items, seed, turn - 1)[-1]:
+    if order[0] == last:
         order.append(order.pop(0))
     return order
 
@@ -183,7 +213,7 @@ def week_slots(block, week):
     slots = []
     for day in DAYS:
         for program in block.programs:
-            for workout in program.workouts_for(week, block.start, block.done):
+            for workout in program.workouts_for(week, block):
                 if workout["day"] != day:
                     continue
                 slots.append(
@@ -194,6 +224,7 @@ def week_slots(block, week):
                         class_ref=workout.get("class"),
                         search_url=workout.get("search"),
                         arms_search_url=None if block.strength else workout.get("arms_search"),
+                        title_contains=workout.get("title_contains"),
                         shuffle=workout.get("shuffle"),
                     )
                 )

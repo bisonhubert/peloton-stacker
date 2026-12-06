@@ -1,14 +1,6 @@
 name = "Weekday Rides"
 
 [[shuffles]]
-day = "tuesday"
-classes = [
-  "https://members.onepeloton.com/classes/cycling?modal=classDetailsModal&classId=2e01cde987c9404ea992020d54adde6d",
-  "https://members.onepeloton.com/classes/cycling?modal=classDetailsModal&classId=e79937e13da8459b8b168c26e580aaee",
-  "https://members.onepeloton.com/classes/cycling?modal=classDetailsModal&classId=38ffbe6add1c40d987aa4e2b0c25972b",
-]
-
-[[shuffles]]
 day = "thursday"
 classes = [
   "https://members.onepeloton.com/classes/cycling?modal=classDetailsModal&classId=d9b09c4d38d64a1e9dd059d243c80fb0",
