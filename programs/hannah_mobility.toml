@@ -1,0 +1,6 @@
+name = "Hannah Corbin Mobility"
+
+[[shuffles]]
+day = "sunday"
+search = "https://members.onepeloton.com/classes/stretching/?categorySlug=stretching&duration=%5B%22900%22%2C%221200%22%5D&instructor_id=%5B%22561f95c405734d8488ed8dcc8980d599%22%5D&class_type_id=%5B%22b50231037d794aeb8026e311fa67e2df%22%5D&sort=original_air_time&desc=true"
+title_contains = "Spinal Mobility"
