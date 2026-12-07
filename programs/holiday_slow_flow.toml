@@ -1,0 +1,6 @@
+name = "Aditi Shah Classical Slow Flow, Every Day"
+
+[[shuffles]]
+days = ["monday", "tuesday", "wednesday", "thursday", "friday", "saturday", "sunday"]
+search = "https://members.onepeloton.com/classes/yoga/?categorySlug=yoga&duration=%5B%221800%22%5D&instructor_id=%5B%22b8c2734e18a7496fa146b3a42465da67%22%5D&class_type_id=%5B%22358dcbeacd0e4d7db2f563a90677aae0%22%5D&sort=original_air_time&desc=true"
+title_contains = "Classical Slow Flow"

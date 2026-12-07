@@ -1,0 +1,14 @@
+name = "Holiday Scenic Rides"
+
+[[shuffles]]
+days = ["tuesday", "wednesday", "thursday", "saturday"]
+classes = [
+  "https://members.onepeloton.com/classes/cycling?modal=classDetailsModal&classId=2e01cde987c9404ea992020d54adde6d",
+  "https://members.onepeloton.com/classes/cycling?modal=classDetailsModal&classId=e79937e13da8459b8b168c26e580aaee",
+  "https://members.onepeloton.com/classes/cycling?modal=classDetailsModal&classId=38ffbe6add1c40d987aa4e2b0c25972b",
+  "https://members.onepeloton.com/classes/cycling?modal=classDetailsModal&classId=d9b09c4d38d64a1e9dd059d243c80fb0",
+  "https://members.onepeloton.com/classes/cycling?modal=classDetailsModal&classId=82c702f9b2914eaba100d3f69c55071b",
+  "https://members.onepeloton.com/classes/cycling?modal=classDetailsModal&classId=76600d6fa28140b6beabb867b878344c",
+  "https://members.onepeloton.com/classes/cycling?modal=classDetailsModal&classId=66c4344becfe4f8588118ed5d9337f8e",
+  "https://members.onepeloton.com/classes/cycling?modal=classDetailsModal&classId=e61465559e704af483148024ec72f840",
+]

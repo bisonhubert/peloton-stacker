@@ -157,7 +157,7 @@ programs = ["tunde_bike_bootcamp", "crush_your_core"]
 
 The script counts weeks from `start`, so `start` is the only thing that sets which week I'm in. If I'm already partway into a block, I count back from this Monday. Week 4 this week means `start` is the Monday three weeks ago.
 
-A block ends the Sunday after its last week. The next Monday the next block starts if it's in `blocks/`, otherwise the off schedule does and runs until a block covers the week. Off weeks count from the end of the last block. Before my first block `./run.sh stack` stops with `No block covers the week of ...` and leaves my stack alone. Blocks shouldn't overlap, since the script uses the first one it finds.
+A block ends the Sunday after its last week. The next Monday the next block starts if it's in `blocks/`, otherwise the off schedule does and runs until a block covers the week. Off weeks count from the end of the last block. Before my first block `./run.sh stack` stops with `No block covers the week of ...` and leaves my stack alone. Blocks shouldn't overlap except in another block's break, since the script uses the first one it finds.
 
 Leave out `weeks` for a block that never ends. It runs until I set `weeks` or delete it.
 
@@ -173,6 +173,14 @@ start = 2026-11-16
 weeks = 5
 breaks = [2026-11-23, 2026-12-21]
 programs = ["tunde_bike_bootcamp", "crush_your_core", "weekday_rides", "weekend"]
+```
+
+A break runs another block instead of the off schedule if a block covers that week, like a holiday week:
+
+```toml
+start = 2026-12-21
+weeks = 1
+programs = ["holiday_rides", "holiday_slow_flow"]
 ```
 
 Rotations restart at the first class in every new block and every off stretch. To pick up where the last block left off, reorder `rotation` in the program.

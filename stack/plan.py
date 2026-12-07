@@ -181,27 +181,37 @@ def week_monday(today):
     return today - dt.timedelta(days=today.weekday())
 
 
+def running_block(blocks, monday):
+    for block in blocks:
+        if block.start <= monday < block.end and monday not in block.breaks:
+            return block
+    return None
+
+
 def active_block(blocks, off, monday):
+    running = running_block(blocks, monday)
+    if running:
+        return replace(running, done=rotation_done(running, blocks, off, monday))
     for block in blocks:
         if block.start <= monday < block.end:
-            done = rotation_done(block, off, monday)
-            if monday in block.breaks:
-                start = monday
-                while start - dt.timedelta(weeks=1) in block.breaks:
-                    start -= dt.timedelta(weeks=1)
-                return replace(off, name=f"{block.name} break", start=start, done=done)
-            return replace(block, done=done)
+            done = rotation_done(block, blocks, off, monday)
+            start = monday
+            while start - dt.timedelta(weeks=1) in block.breaks:
+                start -= dt.timedelta(weeks=1)
+            return replace(off, name=f"{block.name} break", start=start, done=done)
     ended = [block.end for block in blocks if block.end <= monday]
     if not ended:
         raise LookupError(f"No block covers the week of {monday}")
     return replace(off, start=max(ended))
 
 
-def rotation_done(block, off, monday):
+def rotation_done(block, blocks, off, monday):
     done = {}
     week = block.start
     while week < monday:
-        programs = off.programs if week in block.breaks else block.programs
+        programs = block.programs
+        if week in block.breaks:
+            programs = (running_block(blocks, week) or off).programs
         for program in programs:
             if program.rotation:
                 done[program.name] = done.get(program.name, 0) + len(program.days)

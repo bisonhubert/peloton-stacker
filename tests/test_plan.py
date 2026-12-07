@@ -204,6 +204,20 @@ class TestBreaks(unittest.TestCase):
             indexes += [core_index(s) for s in week_slots(block, block.week_of(monday)) if s.program == CORE]
         self.assertEqual(indexes, [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 1])
 
+    def test_block_covering_a_break_runs_instead_of_off(self):
+        holiday = Block("holiday", dt.date(2026, 11, 30), 1, [])
+        block = active_block([holiday, self.winter()], off(), dt.date(2026, 11, 30))
+        self.assertEqual(block.name, "holiday")
+        self.assertEqual(active_block([holiday, self.winter()], off(), dt.date(2026, 12, 7)).name, "winter")
+
+    def test_core_skips_a_break_covered_by_a_block(self):
+        fall = load()
+        winter = replace(fall, name="winter", start=dt.date(2026, 11, 16), weeks=2, breaks=[dt.date(2026, 11, 23)])
+        holiday = Block("holiday", dt.date(2026, 11, 23), 1, [])
+        block = active_block([holiday, winter], off(), dt.date(2026, 11, 30))
+        indexes = [core_index(s) for s in week_slots(block, block.week_of(dt.date(2026, 11, 30))) if s.program == CORE]
+        self.assertEqual(indexes, [5, 6, 7, 8])
+
     def test_rejects_break_outside_the_block(self):
         with tempfile.TemporaryDirectory() as tmp:
             path = Path(tmp) / "block.toml"
@@ -354,15 +368,15 @@ class TestShuffle(unittest.TestCase):
         self.assertEqual(sorted(picks[3:7]), ["new", "old0", "old1", "old2"])
         self.assertTrue(all(a != b for a, b in zip(picks, picks[1:])))
 
-    def test_weekday_rides_use_every_ride_in_weeks_1_to_3(self):
+    def test_weekday_rides_use_every_ride_in_weeks_1_to_4(self):
         block = load()
         picks = [
             s.class_ref
-            for week in range(1, 4)
+            for week in range(1, 5)
             for s in week_slots(block, week)
             if s.program == "Weekday Rides"
         ]
-        self.assertEqual(len(set(picks)), 5)
+        self.assertEqual(len(set(picks)), 8)
 
     def test_sunday_does_not_repeat_in_weeks_1_to_6(self):
         block = load()
