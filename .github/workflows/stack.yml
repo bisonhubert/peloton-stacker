@@ -3,6 +3,8 @@ name: Stack classes
 on:
   schedule:
     - cron: "30 6 * * 1"
+    - cron: "30 9 * * 1"
+    - cron: "30 12 * * 1"
   workflow_dispatch:
     inputs:
       date:
@@ -16,7 +18,29 @@ on:
 concurrency: stack
 
 jobs:
+  check:
+    runs-on: ubuntu-latest
+    permissions:
+      actions: read
+    outputs:
+      done: ${{ steps.check.outputs.done }}
+    steps:
+      - id: check
+        if: github.event_name == 'schedule'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          count=$(curl -fsS --get \
+            -H "Authorization: Bearer $GH_TOKEN" \
+            --data-urlencode "status=success" \
+            --data-urlencode "created=>=$(date -u -d '24 hours ago' +%FT%TZ)" \
+            "$GITHUB_API_URL/repos/$GITHUB_REPOSITORY/actions/workflows/stack.yml/runs" \
+            | jq .total_count)
+          echo "done=$([ "$count" -gt 0 ] && echo true || echo false)" >> "$GITHUB_OUTPUT"
+
   stack:
+    needs: check
+    if: needs.check.outputs.done != 'true'
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:

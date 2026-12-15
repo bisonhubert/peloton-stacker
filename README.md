@@ -59,7 +59,7 @@ To see a whole week of the current block or off schedule without touching the st
 
 ## Run it on GitHub
 
-`.github/workflows/stack.yml` runs the tests and then `stack` every Sunday at 10:30 PM Pacific. A scheduled run stacks the coming Monday through Sunday, so it still stacks the right week if GitHub starts it late. It reads `PELOTON_USERNAME` and `PELOTON_PASSWORD` from the repo's Actions secrets, under Settings, Secrets and variables, Actions.
+`.github/workflows/stack.yml` runs the tests and then `stack` every Sunday at 10:30 PM Pacific. GitHub can drop a scheduled run, so it tries again at 1:30 AM and 4:30 AM, and each retry skips if a run succeeded in the last 24 hours. A scheduled run stacks the coming Monday through Sunday, so it still stacks the right week if GitHub starts it late. It reads `PELOTON_USERNAME` and `PELOTON_PASSWORD` from the repo's Actions secrets, under Settings, Secrets and variables, Actions.
 
 To run it by hand, open Actions, pick Stack classes, and Run workflow. I can fill in a date to stack from or check dry run there. A midweek run stacks from that day through Sunday.
 
