@@ -188,17 +188,24 @@ def running_block(blocks, monday):
     return None
 
 
+def paused_block(blocks, monday):
+    for block in blocks:
+        if monday in block.breaks:
+            return block
+    return None
+
+
 def active_block(blocks, off, monday):
     running = running_block(blocks, monday)
+    paused = paused_block(blocks, monday)
     if running:
-        return replace(running, done=rotation_done(running, blocks, off, monday))
-    for block in blocks:
-        if block.start <= monday < block.end:
-            done = rotation_done(block, blocks, off, monday)
-            start = monday
-            while start - dt.timedelta(weeks=1) in block.breaks:
-                start -= dt.timedelta(weeks=1)
-            return replace(off, name=f"{block.name} break", start=start, done=done)
+        return replace(running, done=rotation_done(paused or running, blocks, off, monday))
+    if paused:
+        done = rotation_done(paused, blocks, off, monday)
+        start = monday
+        while start - dt.timedelta(weeks=1) in paused.breaks:
+            start -= dt.timedelta(weeks=1)
+        return replace(off, name=f"{paused.name} break", start=start, done=done)
     ended = [block.end for block in blocks if block.end <= monday]
     if not ended:
         raise LookupError(f"No block covers the week of {monday}")

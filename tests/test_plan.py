@@ -218,6 +218,17 @@ class TestBreaks(unittest.TestCase):
         indexes = [core_index(s) for s in week_slots(block, block.week_of(dt.date(2026, 11, 30))) if s.program == CORE]
         self.assertEqual(indexes, [5, 6, 7, 8])
 
+    def test_core_continues_through_a_break_covered_by_a_block_with_core(self):
+        fall = load()
+        winter = replace(fall, name="winter", start=dt.date(2026, 11, 16), weeks=2, breaks=[dt.date(2026, 11, 23)])
+        core = load_program(ROOT / "programs" / "holiday_core.toml")
+        holiday = Block("holiday", dt.date(2026, 11, 23), 1, [core])
+        indexes = []
+        for monday in (dt.date(2026, 11, 16), dt.date(2026, 11, 23), dt.date(2026, 11, 30)):
+            block = active_block([holiday, winter], off(), monday)
+            indexes += [core_index(s) for s in week_slots(block, block.week_of(monday)) if s.program == CORE]
+        self.assertEqual(indexes, [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11])
+
     def test_rejects_break_outside_the_block(self):
         with tempfile.TemporaryDirectory() as tmp:
             path = Path(tmp) / "block.toml"

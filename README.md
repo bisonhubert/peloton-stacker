@@ -180,8 +180,10 @@ A break runs another block instead of the off schedule if a block covers that we
 ```toml
 start = 2026-12-21
 weeks = 1
-programs = ["holiday_rides", "holiday_slow_flow"]
+programs = ["hannah_mobility", "holiday_core", "holiday_rides", "holiday_stretch"]
 ```
+
+Rotations keep going through a holiday week too. A program in the holiday block with the same `name` as one in the paused block picks up where it left off, and the paused block continues after the holiday classes.
 
 Rotations restart at the first class in every new block and every off stretch. To pick up where the last block left off, reorder `rotation` in the program.
 

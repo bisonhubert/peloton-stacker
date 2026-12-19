@@ -1,7 +1,47 @@
 name = "Holiday Scenic Rides"
 
 [[shuffles]]
-days = ["tuesday", "wednesday", "thursday", "saturday"]
+days = ["tuesday", "thursday"]
+classes = [
+  "https://members.onepeloton.com/classes/cycling?modal=classDetailsModal&classId=3a2d9f7f79c248f6af6138b1a2aaf173",
+  "https://members.onepeloton.com/classes/cycling?modal=classDetailsModal&classId=2a23456c6a5e47fda24a9658b6c61155",
+  "https://members.onepeloton.com/classes/cycling?modal=classDetailsModal&classId=369ef679646c4a89b99e26d800fa3181",
+  "https://members.onepeloton.com/classes/cycling?modal=classDetailsModal&classId=c6e0ed0142194f879a9ca2e9f0fe05a6",
+  "https://members.onepeloton.com/classes/cycling?modal=classDetailsModal&classId=48b0b0aef21e4efcaf91a52c45ca9fe6",
+  "https://members.onepeloton.com/classes/cycling?modal=classDetailsModal&classId=f912548d3e974891af3061bebd18ed1b",
+  "https://members.onepeloton.com/classes/cycling?modal=classDetailsModal&classId=2a21cd3180384d10810cf7eaa9aa9f17",
+  "https://members.onepeloton.com/classes/cycling?modal=classDetailsModal&classId=44c63b9a9f4e4c45aa378a57a9bd9ac7",
+  "https://members.onepeloton.com/classes/cycling?modal=classDetailsModal&classId=4c7f966e2eef46df8fd0e243ebe46ce1",
+  "https://members.onepeloton.com/classes/cycling?modal=classDetailsModal&classId=d4f9847ccb584d8cb7f6930c6827437c",
+  "https://members.onepeloton.com/classes/cycling?modal=classDetailsModal&classId=938ae87136de4db9bcd21bf209c1d5c7",
+  "https://members.onepeloton.com/classes/cycling?modal=classDetailsModal&classId=849a6f8a95254a34ab610a28cb19235b",
+  "https://members.onepeloton.com/classes/cycling?modal=classDetailsModal&classId=b813e0829ee34bc39a20df4ec79ce092",
+  "https://members.onepeloton.com/classes/cycling?modal=classDetailsModal&classId=4c2069f2ab5c4e68b10de501236eaa5f",
+  "https://members.onepeloton.com/classes/cycling?modal=classDetailsModal&classId=f8a729f5db5e48e3ad8a8e4090a32511",
+  "https://members.onepeloton.com/classes/cycling?modal=classDetailsModal&classId=0f5c470adc574566929e7a2ae7a6a548",
+  "https://members.onepeloton.com/classes/cycling?modal=classDetailsModal&classId=cf15a734c78f48c4a295c6e81845a174",
+  "https://members.onepeloton.com/classes/cycling?modal=classDetailsModal&classId=34b10c3941f34045b06b26fef0fef8aa",
+  "https://members.onepeloton.com/classes/cycling?modal=classDetailsModal&classId=5bbe65d4bc674e33b082e7cfb999eac3",
+  "https://members.onepeloton.com/classes/cycling?modal=classDetailsModal&classId=3e6fe718c8234d9e946b75c207e19dc5",
+  "https://members.onepeloton.com/classes/cycling?modal=classDetailsModal&classId=1f4b56ebf7114f97b5b6904cfc267fbc",
+  "https://members.onepeloton.com/classes/cycling?modal=classDetailsModal&classId=79ab597194694a529b791a443cc089f7",
+  "https://members.onepeloton.com/classes/cycling?modal=classDetailsModal&classId=14d32acb8a6e493b9691b1818d79d3a0",
+  "https://members.onepeloton.com/classes/cycling?modal=classDetailsModal&classId=4079f4a9a7f44c8bbcea8d178257df66",
+  "https://members.onepeloton.com/classes/cycling?modal=classDetailsModal&classId=ac9f51019662486389dfaaf85f74bce4",
+  "https://members.onepeloton.com/classes/cycling?modal=classDetailsModal&classId=54a9982d2560493e90e74e97b729bc4b",
+  "https://members.onepeloton.com/classes/cycling?modal=classDetailsModal&classId=6019f584eb0143c586129ae92fa27c3f",
+  "https://members.onepeloton.com/classes/cycling?modal=classDetailsModal&classId=093991afadc344c696d384eb852c1834",
+  "https://members.onepeloton.com/classes/cycling?modal=classDetailsModal&classId=472e419611fb45d584a011c1bf23d749",
+  "https://members.onepeloton.com/classes/cycling?modal=classDetailsModal&classId=c6cc087c1975449c87f1a0fb899d040b",
+  "https://members.onepeloton.com/classes/cycling?modal=classDetailsModal&classId=0d2e0cdc96344e4c9095029572dd3b25",
+  "https://members.onepeloton.com/classes/cycling?modal=classDetailsModal&classId=a85d5fd5501547bf9578bbcb26fde1d1",
+  "https://members.onepeloton.com/classes/cycling?modal=classDetailsModal&classId=e0b7cbb3fd1044c592f7c6a0d38b1b2b",
+  "https://members.onepeloton.com/classes/cycling?modal=classDetailsModal&classId=757471884a28465abaff8c56ba4c0812",
+  "https://members.onepeloton.com/classes/cycling?modal=classDetailsModal&classId=a9b48e8b1f1141049b965d7110da7715",
+]
+
+[[shuffles]]
+day = "saturday"
 classes = [
   "https://members.onepeloton.com/classes/cycling?modal=classDetailsModal&classId=2e01cde987c9404ea992020d54adde6d",
   "https://members.onepeloton.com/classes/cycling?modal=classDetailsModal&classId=e79937e13da8459b8b168c26e580aaee",
